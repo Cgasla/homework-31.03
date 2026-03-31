@@ -1,6 +1,8 @@
 #include "Tree.h"
 #include <stdexcept>
-#include <algorithm>
+#include <algorithm> // Обов'язково для std::min та std::max
+
+// --- Конструктори та Деструктор ---
 
 Tree::Tree() : root(nullptr) {}
 
@@ -15,6 +17,8 @@ void Tree::destroy(Node* node) {
         delete node;
     }
 }
+
+// --- Керування пам'яттю (Копіювання та Переміщення) ---
 
 Node* Tree::copyNodes(Node* node) {
     if (!node) return nullptr;
@@ -49,6 +53,8 @@ Tree& Tree::operator=(Tree&& other) noexcept {
     return *this;
 }
 
+// --- Порівняння ---
+
 bool Tree::isEqual(Node* a, Node* b) const {
     if (!a && !b) return true;
     if (!a || !b) return false;
@@ -59,8 +65,11 @@ bool Tree::operator==(const Tree& other) const {
     return isEqual(this->root, other.root);
 }
 
+// --- Пошук MIN та MAX (з використанням std::) ---
+
 int Tree::findMin(Node* node) const {
     int res = node->data;
+    // Явно вказуємо std::min, щоб не плутати з Tree::min()
     if (node->left) res = std::min(res, findMin(node->left));
     if (node->right) res = std::min(res, findMin(node->right));
     return res;
@@ -73,6 +82,7 @@ int Tree::min() const {
 
 int Tree::findMax(Node* node) const {
     int res = node->data;
+    // Явно вказуємо std::max, щоб не плутати з Tree::max()
     if (node->left) res = std::max(res, findMax(node->left));
     if (node->right) res = std::max(res, findMax(node->right));
     return res;
@@ -83,6 +93,8 @@ int Tree::max() const {
     return findMax(root);
 }
 
+// --- Листки та Висота ---
+
 int Tree::countLeavesRecursive(Node* node) const {
     if (!node) return 0;
     if (!node->left && !node->right) return 1;
@@ -91,4 +103,14 @@ int Tree::countLeavesRecursive(Node* node) const {
 
 int Tree::countLeaves() const {
     return countLeavesRecursive(root);
+}
+
+int Tree::getHeightRecursive(Node* node) const {
+    if (!node) return -1;
+    // Тут також додаємо std:: перед max
+    return 1 + std::max(getHeightRecursive(node->left), getHeightRecursive(node->right));
+}
+
+int Tree::getHeight() const {
+    return getHeightRecursive(root);
 }

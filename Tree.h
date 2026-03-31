@@ -16,6 +16,7 @@ private:
     bool isEqual(Node* a, Node* b) const;
     int findMin(Node* node) const;
     int findMax(Node* node) const;
+    int countLeavesRecursive(Node* node) const;
 
 public:
     Tree();
@@ -31,6 +32,7 @@ public:
 
     int min() const;
     int max() const;
+    int countLeaves() const;
 
     void setRoot(Node* node) { root = node; }
     Node* getRoot() const { return root; }

@@ -24,7 +24,6 @@ Node* Tree::copyNodes(Node* node) {
     return newNode;
 }
 
-// Конструктор копіювання
 Tree::Tree(const Tree& other) {
     root = copyNodes(other.root);
 }
@@ -82,4 +81,14 @@ int Tree::findMax(Node* node) const {
 int Tree::max() const {
     if (!root) throw std::runtime_error("Tree is empty");
     return findMax(root);
+}
+
+int Tree::countLeavesRecursive(Node* node) const {
+    if (!node) return 0;
+    if (!node->left && !node->right) return 1;
+    return countLeavesRecursive(node->left) + countLeavesRecursive(node->right);
+}
+
+int Tree::countLeaves() const {
+    return countLeavesRecursive(root);
 }

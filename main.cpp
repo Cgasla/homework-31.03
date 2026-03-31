@@ -1,32 +1,21 @@
 #include <iostream>
 #include "Tree.h"
-
-using namespace std;
-
+using namespace  std;
 int main() {
-    Tree tree;
-    tree.buildTree();
+    Tree t1;
+    Node* r = new Node(8);
+    r->left = new Node(4);
+    r->right = new Node(9);
+    r->left->left = new Node(2);
+    t1.setRoot(r);
 
-    cout << "Leaves: ";
-    tree.printLeaves();
+    cout << "Tree 1: Min = " << t1.min() << ", Max = " << t1.max() << endl;
 
-    cout << "Tree height: " << tree.getHeight() << endl;
+    Tree t2 = t1;
+    cout << "Comparison (t1 == t2): " << (t1 == t2 ? "Equal" : "Not equal") << endl;
 
-    cout << "Depth of peaks:\n";
-    cout << "1: " << tree.getDepth(1) << endl;
-    cout << "5: " << tree.getDepth(5) << endl;
-    cout << "4: " << tree.getDepth(4) << endl;
-    cout << "9: " << tree.getDepth(9) << endl;
-    cout << "11: " << tree.getDepth(11) << endl;
-
-    cout << "\nDirect bypass (Preorder): ";
-    tree.printPreorder();
-
-    cout << "Reverse bypass (Postorder): ";
-    tree.printPostorder();
-
-    cout << "Symmetric bypass (Inorder): ";
-    tree.printInorder();
+    Tree t3 = std::move(t1);
+    cout << "After move, t3 max: " << t3.max() <<endl;
 
     return 0;
 }

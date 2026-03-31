@@ -1,114 +1,85 @@
 #include "Tree.h"
-#include <iostream>
+#include <stdexcept>
+#include <algorithm>
 
-using namespace std;
+Tree::Tree() : root(nullptr) {}
 
-Tree::Tree() {
-    root = nullptr;
+Tree::~Tree() {
+    destroy(root);
 }
 
-void Tree::buildTree() {
-    root = new Node(1);
-
-    root->left = new Node(2);
-    root->right = new Node(3);
-
-    root->left->left = new Node(4);
-    root->left->right = new Node(5);
-
-    root->right->right = new Node(6);
-
-    root->left->left->left = new Node(7);
-    root->left->left->right = new Node(8);
-
-    root->right->right->left = new Node(9);
-
-    root->left->left->left->left = new Node(10);
-    root->left->left->left->right = new Node(11);
-}
-
-
-void Tree::preorder(Node* node) {
-    if (!node) return;
-    cout << node->data << " ";
-    preorder(node->left);
-    preorder(node->right);
-}
-
-void Tree::postorder(Node* node) {
-    if (!node) return;
-    postorder(node->left);
-    postorder(node->right);
-    cout << node->data << " ";
-}
-
-void Tree::inorder(Node* node) {
-    if (!node) return;
-    inorder(node->left);
-    cout << node->data << " ";
-    inorder(node->right);
-}
-
-
-void Tree::printPreorder() {
-    preorder(root);
-    cout << endl;
-}
-
-void Tree::printPostorder() {
-    postorder(root);
-    cout << endl;
-}
-
-void Tree::printInorder() {
-    inorder(root);
-    cout << endl;
-}
-
-
-void Tree::findLeaves(Node* node) {
-    if (!node) return;
-
-    if (!node->left && !node->right) {
-        cout << node->data << " ";
+void Tree::destroy(Node* node) {
+    if (node) {
+        destroy(node->left);
+        destroy(node->right);
+        delete node;
     }
-
-    findLeaves(node->left);
-    findLeaves(node->right);
 }
 
-void Tree::printLeaves() {
-    findLeaves(root);
-    cout << endl;
+Node* Tree::copyNodes(Node* node) {
+    if (!node) return nullptr;
+    Node* newNode = new Node(node->data);
+    newNode->left = copyNodes(node->left);
+    newNode->right = copyNodes(node->right);
+    return newNode;
 }
 
-
-int Tree::height(Node* node) {
-    if (!node) return -1;
-
-    int left = height(node->left);
-    int right = height(node->right);
-
-    return 1 + max(left, right);
+// Конструктор копіювання
+Tree::Tree(const Tree& other) {
+    root = copyNodes(other.root);
 }
 
-int Tree::getHeight() {
-    return height(root);
+Tree& Tree::operator=(const Tree& other) {
+    if (this != &other) {
+        destroy(root);
+        root = copyNodes(other.root);
+    }
+    return *this;
 }
 
-
-int Tree::depth(Node* node, int value, int currentDepth) {
-    if (!node) return -1;
-
-    if (node->data == value)
-        return currentDepth;
-
-    int left = depth(node->left, value, currentDepth + 1);
-    if (left != -1) return left;
-
-    return depth(node->right, value, currentDepth + 1);
+Tree::Tree(Tree&& other) noexcept : root(other.root) {
+    other.root = nullptr;
 }
 
-int Tree::getDepth(int value) {
-    return depth(root, value, 0);
+Tree& Tree::operator=(Tree&& other) noexcept {
+    if (this != &other) {
+        destroy(root);
+        root = other.root;
+        other.root = nullptr;
+    }
+    return *this;
+}
+
+bool Tree::isEqual(Node* a, Node* b) const {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return (a->data == b->data) && isEqual(a->left, b->left) && isEqual(a->right, b->right);
+}
+
+bool Tree::operator==(const Tree& other) const {
+    return isEqual(this->root, other.root);
+}
+
+int Tree::findMin(Node* node) const {
+    int res = node->data;
+    if (node->left) res = std::min(res, findMin(node->left));
+    if (node->right) res = std::min(res, findMin(node->right));
+    return res;
+}
+
+int Tree::min() const {
+    if (!root) throw std::runtime_error("Tree is empty");
+    return findMin(root);
+}
+
+int Tree::findMax(Node* node) const {
+    int res = node->data;
+    if (node->left) res = std::max(res, findMax(node->left));
+    if (node->right) res = std::max(res, findMax(node->right));
+    return res;
+}
+
+int Tree::max() const {
+    if (!root) throw std::runtime_error("Tree is empty");
+    return findMax(root);
 }

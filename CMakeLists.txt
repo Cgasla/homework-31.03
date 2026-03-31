@@ -4,7 +4,5 @@ project(untitled10)
 set(CMAKE_CXX_STANDARD 20)
 
 add_executable(untitled10 main.cpp
-        node.cpp
-        node.h
         Tree.cpp
         Tree.h)

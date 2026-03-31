@@ -1,30 +1,39 @@
-#pragma once
-#include "Node.h"
-#include <vector>
+#ifndef TREE_H
+#define TREE_H
+
+struct Node {
+    int data;
+    Node *left, *right;
+    Node(int val) : data(val), left(nullptr), right(nullptr) {}
+};
 
 class Tree {
 private:
     Node* root;
 
-    void preorder(Node* node);
-    void postorder(Node* node);
-    void inorder(Node* node);
-
-    int height(Node* node);
-    int depth(Node* node, int value, int currentDepth);
-    void findLeaves(Node* node);
+    void destroy(Node* node);
+    Node* copyNodes(Node* node);
+    bool isEqual(Node* a, Node* b) const;
+    int findMin(Node* node) const;
+    int findMax(Node* node) const;
 
 public:
     Tree();
+    ~Tree();
 
-    void buildTree();
+    Tree(const Tree& other);
+    Tree& operator=(const Tree& other);
 
-    void printPreorder();
-    void printPostorder();
-    void printInorder();
+    Tree(Tree&& other) noexcept;
+    Tree& operator=(Tree&& other) noexcept;
 
-    void printLeaves();
+    bool operator==(const Tree& other) const;
 
-    int getHeight();
-    int getDepth(int value);
+    int min() const;
+    int max() const;
+
+    void setRoot(Node* node) { root = node; }
+    Node* getRoot() const { return root; }
 };
+
+#endif
